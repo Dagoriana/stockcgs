@@ -220,7 +220,7 @@ function drawSheet(){
  ${g.length?`<div class="seg"><button data-m="out" class="${out?'on':''}">Sacar</button><button data-m="in" class="${sh.mode==='in'?'on':''}">Poner</button><button data-m="move" class="${mv?'on':''}">Mover</button><button data-m="edit" class="${ed?'on':''}">Editar</button></div>`:'<div class="mut" style="margin:10px 0">Goblet vacío</div>'}
  ${out?`<div>${g.map((i,k)=>`<button class="it ${k===sh.sel?'on':''}" data-k="${k}">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></button>`).join('')}</div>${stepper(sh.q)}<button class="btn" id="go">Sacar ${sh.q} de ${esc(it.toro)}</button>`
  :mv?`<div>${g.map((i,k)=>`<button class="it ${k===sh.sel?'on':''}" data-k="${k}">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></button>`).join('')}</div>${stepper(sh.q)}<div class="mut" style="margin-top:12px">Mover a…</div>${chipsT(sh.dt,'data-dt')}<div class="chips">${dT.cans.map((_,i)=>`<button class="chip ${i===sh.dc?'on':''}" data-dc="${i}">Canastillo ${i+1}</button>`).join('')}</div>${grid(dT,sh.dc,{free:1,sel:sh.dg})}<button class="btn" id="go">${sh.dg<0?'Elegí el goblet destino':`Mover ${sh.q} a ${gid(dT,sh.dc,sh.dg)}`}</button>`:ed?`<div>${g.map((i,k)=>`<button class="it ${k===sh.sel?'on':''}" data-k="${k}">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></button>`).join('')}</div><div class="mut" style="margin-top:6px">Corregí los datos del item elegido.</div><input id="et" list="dl" placeholder="Toro" autocomplete="off" value="${esc(sh.et)}"><input id="es" placeholder="Serie" value="${esc(sh.es)}"><div class="mut" style="margin-top:8px">Cantidad en este goblet</div><input id="eqy" type="number" inputmode="numeric" value="${esc(sh.eqy)}"><label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input id="ea" type="checkbox" style="width:24px;min-height:24px;margin:0" ${sh.ea?'checked':''}><span>Cambiar el nombre y la serie también en todos los goblets con «${esc(it.toro)} · ${esc(it.serie)}»</span></label><button class="btn" id="go">Guardar cambios</button>`:(false?'':`<div class="chips">${topToros().slice(0,6).map(x=>`<button class="chip" data-rt="${esc(x)}">${esc(x)}</button>`).join('')}</div>
- <input id="mt" list="dl" placeholder="Toro" autocomplete="off" value="${esc(sh.toro)}" style="margin-top:0"><input id="ms" placeholder="Serie" inputmode="text" value="${esc(sh.serie)}">${stepper(sh.q)}${spPrev}<button class="btn" id="go">Poner ${sh.q} pajuelas</button><button class="btn s" id="gn">Poner y pasar al siguiente goblet</button>`)}`;
+ <input id="mt" list="dl" placeholder="Toro" autocomplete="off" value="${esc(sh.toro)}" style="margin-top:0"><input id="ms" placeholder="Serie" inputmode="text" value="${esc(sh.serie)}"><label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input id="sk" type="checkbox" style="width:24px;min-height:24px;margin:0" ${sh.keep?'checked':''}><span>Mantener toro y serie para el siguiente goblet</span></label>${stepper(sh.q)}${spPrev}<button class="btn" id="go">Poner ${sh.q} pajuelas</button><button class="btn s" id="gn">Poner y pasar al siguiente goblet</button>`)}`;
  const rq=()=>{const q=$('#q');if(q)sh.q=Math.max(1,Math.round(+q.value)||1);};
  m.querySelector('#x').onclick=closeSheet;
  const nav=d=>{const [c2,g2]=stepGob(t,sh.ci,sh.gi,d);sh.ci=c2;sh.gi=g2;sh.sel=0;sh.ek=null;drawSheet();};
@@ -234,11 +234,11 @@ function drawSheet(){
  m.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{sh.dc=+b.dataset.dc;sh.dg=-1;drawSheet();});
  m.querySelectorAll('.g').forEach(b=>b.onclick=()=>{sh.dg=+b.dataset.g;drawSheet();});
  if($('#et')){$('#et').oninput=e=>sh.et=e.target.value;$('#es').oninput=e=>sh.es=e.target.value;$('#eqy').oninput=e=>sh.eqy=e.target.value;$('#ea').onchange=e=>sh.ea=e.target.checked;}
- if($('#mt')){$('#mt').oninput=e=>sh.toro=e.target.value;$('#ms').oninput=e=>sh.serie=e.target.value;}
+ if($('#mt')){$('#mt').oninput=e=>sh.toro=e.target.value;$('#ms').oninput=e=>sh.serie=e.target.value;$('#sk').onchange=e=>sh.keep=e.target.checked;}
  const placeIn=force=>{rq();const sp=spill(t,sh.ci,sh.gi,sh.toro,sh.serie,sh.q),ds=sp.pl.map(([c2,g2,x])=>`${x} en G${g2+1}`).join(' y ');let R_;
   const ok=mut(()=>{R_=putSpill(t,sh.ci,sh.gi,sh.toro,sh.serie,sh.q);return R_.e||null;},'Pusiste '+ds);if(!ok)return;
   let [c2,g2]=R_.pos;const cc=t.cans[c2];if(force||sum(cc.gobs[g2])>=capOf(cc,g2)){const nx=nextSlot(t,c2,g2);if(nx){c2=nx[0];g2=nx[1];}}
-  sh.ci=c2;sh.gi=g2;sh.sel=0;sh.mode='in';sh.ek=null;drawSheet();};
+  sh.ci=c2;sh.gi=g2;sh.sel=0;sh.mode='in';sh.ek=null;if(!sh.keep){sh.toro=sh.serie='';sh.q=1;}drawSheet();};
  if($('#gn'))$('#gn').onclick=()=>placeIn(true);
  const q=$('#q');if(q)q.onchange=()=>{rq();drawSheet();};
  if($('#go'))$('#go').onclick=()=>{rq();
@@ -265,7 +265,7 @@ function vBuscar(){
  $('#bq').oninput=e=>{sQ=e.target.value;draw();};draw();}
 
 /* ---------- poner ---------- */
-let pv={toro:'',serie:'',q:10,t:'',c:0,g:-1,mode:'uno',sel:[],eq:false};
+let pv={toro:'',serie:'',q:10,t:'',c:0,g:-1,mode:'uno',sel:[],eq:false,keep:false};
 function spill(t,ci,gi,toro,serie,cant){toro=normToro(toro);serie=normSerie(serie);const pl=[],n=t.cans.length;let r=Math.round(+cant)||0;
  for(let k=0;k<n&&r>0;k++){const c2=(ci+k)%n,cc=t.cans[c2];for(let g=k?0:gi;g<cc.gobs.length&&r>0;g++){const G=cc.gobs[g],fr=capOf(cc,g)-sum(G),ok=!G.length||G.every(i=>i.toro===toro&&i.serie===serie);if(fr<=0||(!(k===0&&g===gi)&&!ok))continue;const x=Math.min(fr,r);pl.push([c2,g,x]);r-=x;}}
  return {pl,left:r};}
@@ -293,7 +293,7 @@ function vPoner(){
  const multi=pv.mode==='varios',sel=[...pv.sel].sort((a,b)=>a-b),pl=multi?plan(c,sel,pv.q,pv.eq):null;
  const sp1=!multi&&pv.g>=0&&pv.toro&&pv.serie?spill(t,pv.c,pv.g,pv.toro,pv.serie,pv.q):null,sp1h=sp1?`<div class="nota" style="background:#eef7ee;border-color:#9cc7a3">${sp1.pl.map(([c2,g2,x])=>`G${g2+1}${c2!==pv.c?' (C'+(c2+1)+')':''}: <b>+${x}</b>`).join(' · ')||'—'}${sp1.left>0?`<br><b>Sobran ${sp1.left}</b>: no hay más lugar para este toro.`:''}</div>`:'';
  $('#main').innerHTML=`<div class="card"><h2>1 · ¿Qué ponés?</h2><div class="chips">${topToros().slice(0,6).map(x=>`<button class="chip ${normToro(pv.toro)===x?'on':''}" data-rt="${esc(x)}">${esc(x)}</button>`).join('')}</div>
- <input id="pt" list="dl" placeholder="Toro" autocomplete="off" value="${esc(pv.toro)}" style="margin-top:0"><input id="ps" placeholder="Serie" value="${esc(pv.serie)}">
+ <input id="pt" list="dl" placeholder="Toro" autocomplete="off" value="${esc(pv.toro)}" style="margin-top:0"><input id="ps" placeholder="Serie" value="${esc(pv.serie)}"><label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input id="pk" type="checkbox" style="width:24px;min-height:24px;margin:0" ${pv.keep?'checked':''}><span>Mantener toro y serie para el siguiente goblet</span></label><button class="chip" id="pcl" style="margin-top:8px">Limpiar toro y serie</button>
  <div class="mut" style="margin-top:10px">${multi?'Cantidad total a repartir':'Cantidad'}</div>${stepper(pv.q)}</div>
  <div class="card"><h2>2 · ¿Dónde?</h2><div class="seg" style="margin:8px 0"><button data-md="uno" class="${multi?'':'on'}">Un goblet</button><button data-md="varios" class="${multi?'on':''}">Varios goblets</button></div>
  <div class="mut">${multi?'Tocá los goblets donde repartir. El número es el lugar libre.':'El número es el espacio libre de cada goblet. Al poner, pasa solo al siguiente.'}</div>${chipsT(pv.t,'data-t')}
@@ -314,12 +314,13 @@ function vPoner(){
  if(multi){$('#sv').onclick=()=>{rd();pv.sel=c.gobs.map((g,k)=>g.length?-1:k).filter(k=>k>=0);render();};$('#sl').onclick=()=>{rd();pv.sel=[];render();};}
  M('.g').forEach(b=>b.onclick=()=>{rd();const k=+b.dataset.g;if(multi)pv.sel=pv.sel.includes(k)?pv.sel.filter(x=>x!==k):[...pv.sel,k];else pv.g=k;render();});
  $('#q').onchange=()=>{rd();render();};
+ $('#pk').onchange=e=>pv.keep=e.target.checked;$('#pcl').onclick=()=>{rd();pv.toro=pv.serie='';render();};
  $('#ap').onclick=()=>{rd();
   if(multi){if(!sel.length)return toast('Tocá los goblets donde repartir.',1);const p2=plan(c,sel,pv.q,pv.eq);if(p2.left>0)return toast('No alcanza el lugar: sobran '+p2.left+'.',1);
-   mut(()=>{for(let i=0;i<sel.length;i++){if(!p2.a[i])continue;const e=addTo(t,pv.c,sel[i],pv.toro,pv.serie,p2.a[i]);if(e)return e;}pv.sel=[];},`Repartiste ${pv.q} en ${sel.length} goblets`);return;}
+   mut(()=>{for(let i=0;i<sel.length;i++){if(!p2.a[i])continue;const e=addTo(t,pv.c,sel[i],pv.toro,pv.serie,p2.a[i]);if(e)return e;}pv.sel=[];if(!pv.keep){pv.toro=pv.serie='';pv.q=10;}},`Repartiste ${pv.q} en ${sel.length} goblets`);return;}
   if(pv.g<0)return toast('Tocá el goblet donde lo querés poner.',1);
   const sp=spill(t,pv.c,pv.g,pv.toro,pv.serie,pv.q),ds=sp.pl.map(([c2,g2,x])=>`${x} en G${g2+1}`).join(' y ');let R_;
-  mut(()=>{R_=putSpill(t,pv.c,pv.g,pv.toro,pv.serie,pv.q);if(R_.e)return R_.e;let [c2,g2]=R_.pos;const cc=t.cans[c2];if(sum(cc.gobs[g2])>=capOf(cc,g2)){const nx=nextSlot(t,c2,g2);if(nx){c2=nx[0];g2=nx[1];}}pv.c=c2;pv.g=g2;return null;},'Pusiste '+ds);};}
+  mut(()=>{R_=putSpill(t,pv.c,pv.g,pv.toro,pv.serie,pv.q);if(R_.e)return R_.e;let [c2,g2]=R_.pos;const cc=t.cans[c2];if(sum(cc.gobs[g2])>=capOf(cc,g2)){const nx=nextSlot(t,c2,g2);if(nx){c2=nx[0];g2=nx[1];}}pv.c=c2;pv.g=g2;if(!pv.keep){pv.toro=pv.serie='';pv.q=10;}return null;},'Pusiste '+ds);};}
 
 /* ---------- stock ---------- */
 let fT=null,fQ='',fOpen=new Set();
