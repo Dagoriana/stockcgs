@@ -213,30 +213,39 @@ function drawSheet(){
  const t=findT(sh.tid),c=t.cans[sh.ci],g=c.gobs[sh.gi],tot=sum(g),cap=capOf(c,sh.gi),m=$('#sh');
  if(!ADMIN){m.innerHTML=`<div class="r"><div class="x"><h2>${esc(t.label)} · C${sh.ci+1} · G${sh.gi+1}</h2><div class="mut">${sh.gi<half(c)?'Arriba':'Abajo'} · ${tot}/${cap} pajuelas</div></div><button class="btn s sm" id="x">Cerrar</button></div><div style="margin-top:12px">${g.map(i=>`<div class="it">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></div>`).join('')||'<div class="mut">Goblet vacío</div>'}</div>`;m.querySelector('#x').onclick=closeSheet;return;}
  if(!g.length)sh.mode='in';if(sh.sel>=g.length)sh.sel=0;
- const out=sh.mode==='out',mv=sh.mode==='move';if(mv&&!sh.dt){sh.dt=sh.tid;sh.dc=sh.ci;sh.dg=-1;}const dT=findT(sh.dt||sh.tid),it=g[sh.sel],max=(out||mv)?it.cant:cap-tot;sh.q=Math.max(1,Math.min(sh.q||1,Math.max(max,1)));
- m.innerHTML=`<div class="r"><div class="x"><h2>${esc(t.label)} · C${sh.ci+1} · G${sh.gi+1}</h2><div class="mut">${sh.gi<half(c)?'Arriba':'Abajo'} · ${tot}/${cap} pajuelas · libre ${cap-tot}</div></div><button class="btn s sm" id="x">Cerrar</button></div>
- ${g.length?`<div class="seg"><button data-m="out" class="${out?'on':''}">Sacar</button><button data-m="in" class="${sh.mode==='in'?'on':''}">Poner</button><button data-m="move" class="${mv?'on':''}">Mover</button></div>`:'<div class="mut" style="margin:10px 0">Goblet vacío</div>'}
+ const out=sh.mode==='out',mv=sh.mode==='move',ed=sh.mode==='edit';if(mv&&!sh.dt){sh.dt=sh.tid;sh.dc=sh.ci;sh.dg=-1;}if(ed&&sh.ek==null){const i0=g[sh.sel];sh.et=i0.toro;sh.es=i0.serie;sh.eqy=i0.cant;sh.ea=false;sh.ek=1;}
+ const dT=findT(sh.dt||sh.tid),it=g[sh.sel],fr=cap-tot,max=(out||mv)?it.cant:fr;
+ const spp=(!out&&!mv&&!ed&&sh.toro&&sh.serie)?spill(t,sh.ci,sh.gi,sh.toro,sh.serie,sh.q):null,spPrev=spp?`<div class="nota" style="background:#eef7ee;border-color:#9cc7a3">${spp.pl.map(([c2,g2,x])=>`G${g2+1}${c2!==sh.ci?' (C'+(c2+1)+')':''}: <b>+${x}</b>`).join(' · ')||'—'}${spp.left>0?`<br><b>Sobran ${spp.left}</b>: no hay más lugar para este toro.`:''}</div>`:'<div class="mut" style="margin-top:8px">Si supera el lugar libre, el resto pasa solo al siguiente goblet.</div>';sh.q=Math.max(1,Math.min(sh.q||1,(out||mv)?Math.max(max,1):9999));
+ m.innerHTML=`<div class="r"><div class="x"><h2>${esc(t.label)} · C${sh.ci+1} · G${sh.gi+1}</h2><div class="mut">${sh.gi<half(c)?'Arriba':'Abajo'} · ${tot}/${cap} pajuelas · libre ${cap-tot}</div></div><button class="btn s sm" id="pv0">‹</button><button class="btn s sm" id="nx0">›</button><button class="btn s sm" id="x">Cerrar</button></div>
+ ${g.length?`<div class="seg"><button data-m="out" class="${out?'on':''}">Sacar</button><button data-m="in" class="${sh.mode==='in'?'on':''}">Poner</button><button data-m="move" class="${mv?'on':''}">Mover</button><button data-m="edit" class="${ed?'on':''}">Editar</button></div>`:'<div class="mut" style="margin:10px 0">Goblet vacío</div>'}
  ${out?`<div>${g.map((i,k)=>`<button class="it ${k===sh.sel?'on':''}" data-k="${k}">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></button>`).join('')}</div>${stepper(sh.q)}<button class="btn" id="go">Sacar ${sh.q} de ${esc(it.toro)}</button>`
- :mv?`<div>${g.map((i,k)=>`<button class="it ${k===sh.sel?'on':''}" data-k="${k}">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></button>`).join('')}</div>${stepper(sh.q)}<div class="mut" style="margin-top:12px">Mover a…</div>${chipsT(sh.dt,'data-dt')}<div class="chips">${dT.cans.map((_,i)=>`<button class="chip ${i===sh.dc?'on':''}" data-dc="${i}">Canastillo ${i+1}</button>`).join('')}</div>${grid(dT,sh.dc,{free:1,sel:sh.dg})}<button class="btn" id="go">${sh.dg<0?'Elegí el goblet destino':`Mover ${sh.q} a ${gid(dT,sh.dc,sh.dg)}`}</button>`:(max<1?'<div class="nota">Este goblet está lleno.</div>':`<div class="chips">${topToros().slice(0,6).map(x=>`<button class="chip" data-rt="${esc(x)}">${esc(x)}</button>`).join('')}</div>
- <input id="mt" list="dl" placeholder="Toro" autocomplete="off" value="${esc(sh.toro)}" style="margin-top:0"><input id="ms" placeholder="Serie" inputmode="text" value="${esc(sh.serie)}">${stepper(sh.q)}<button class="btn" id="go">Poner ${sh.q} pajuelas</button><button class="btn s" id="gn">Poner y pasar al siguiente goblet</button>`)}`;
+ :mv?`<div>${g.map((i,k)=>`<button class="it ${k===sh.sel?'on':''}" data-k="${k}">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></button>`).join('')}</div>${stepper(sh.q)}<div class="mut" style="margin-top:12px">Mover a…</div>${chipsT(sh.dt,'data-dt')}<div class="chips">${dT.cans.map((_,i)=>`<button class="chip ${i===sh.dc?'on':''}" data-dc="${i}">Canastillo ${i+1}</button>`).join('')}</div>${grid(dT,sh.dc,{free:1,sel:sh.dg})}<button class="btn" id="go">${sh.dg<0?'Elegí el goblet destino':`Mover ${sh.q} a ${gid(dT,sh.dc,sh.dg)}`}</button>`:ed?`<div>${g.map((i,k)=>`<button class="it ${k===sh.sel?'on':''}" data-k="${k}">${dot(i.toro)}<span><b>${esc(i.toro)}</b><br><small class="mut">Serie ${esc(i.serie)}</small></span><b>${i.cant}</b></button>`).join('')}</div><div class="mut" style="margin-top:6px">Corregí los datos del item elegido.</div><input id="et" list="dl" placeholder="Toro" autocomplete="off" value="${esc(sh.et)}"><input id="es" placeholder="Serie" value="${esc(sh.es)}"><div class="mut" style="margin-top:8px">Cantidad en este goblet</div><input id="eqy" type="number" inputmode="numeric" value="${esc(sh.eqy)}"><label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input id="ea" type="checkbox" style="width:24px;min-height:24px;margin:0" ${sh.ea?'checked':''}><span>Cambiar el nombre y la serie también en todos los goblets con «${esc(it.toro)} · ${esc(it.serie)}»</span></label><button class="btn" id="go">Guardar cambios</button>`:(false?'':`<div class="chips">${topToros().slice(0,6).map(x=>`<button class="chip" data-rt="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+ <input id="mt" list="dl" placeholder="Toro" autocomplete="off" value="${esc(sh.toro)}" style="margin-top:0"><input id="ms" placeholder="Serie" inputmode="text" value="${esc(sh.serie)}">${stepper(sh.q)}${spPrev}<button class="btn" id="go">Poner ${sh.q} pajuelas</button><button class="btn s" id="gn">Poner y pasar al siguiente goblet</button>`)}`;
  const rq=()=>{const q=$('#q');if(q)sh.q=Math.max(1,Math.round(+q.value)||1);};
  m.querySelector('#x').onclick=closeSheet;
- m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sh.mode=b.dataset.m;sh.q=1;drawSheet();});
- m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sh.sel=+b.dataset.k;sh.q=1;drawSheet();});
+ const nav=d=>{const [c2,g2]=stepGob(t,sh.ci,sh.gi,d);sh.ci=c2;sh.gi=g2;sh.sel=0;sh.ek=null;drawSheet();};
+ m.querySelector('#pv0').onclick=()=>nav(-1);m.querySelector('#nx0').onclick=()=>nav(1);
+ m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sh.mode=b.dataset.m;sh.q=1;sh.ek=null;drawSheet();});
+ m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sh.sel=+b.dataset.k;sh.q=1;sh.ek=null;drawSheet();});
  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{rq();sh.q+=+b.dataset.d;drawSheet();});
  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{sh.q=b.dataset.v==='max'?max:+b.dataset.v;drawSheet();});
  m.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{sh.toro=b.dataset.rt;drawSheet();});
  m.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{sh.dt=b.dataset.dt;sh.dc=0;sh.dg=-1;drawSheet();});
  m.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{sh.dc=+b.dataset.dc;sh.dg=-1;drawSheet();});
  m.querySelectorAll('.g').forEach(b=>b.onclick=()=>{sh.dg=+b.dataset.g;drawSheet();});
+ if($('#et')){$('#et').oninput=e=>sh.et=e.target.value;$('#es').oninput=e=>sh.es=e.target.value;$('#eqy').oninput=e=>sh.eqy=e.target.value;$('#ea').onchange=e=>sh.ea=e.target.checked;}
  if($('#mt')){$('#mt').oninput=e=>sh.toro=e.target.value;$('#ms').oninput=e=>sh.serie=e.target.value;}
- if($('#gn'))$('#gn').onclick=()=>{rq();let nx=-1;for(let k=sh.gi+1;k<c.gobs.length;k++)if(sum(c.gobs[k])<capOf(c,k)){nx=k;break;}
-  const g0=sh.gi,ok=mut(()=>addTo(t,sh.ci,g0,sh.toro,sh.serie,sh.q),`Pusiste ${sh.q} en G${g0+1}`+(nx>=0?` · sigue G${nx+1}`:''));if(ok){if(nx>=0){sh.gi=nx;sh.sel=0;sh.mode='in';drawSheet();}else closeSheet();}};
+ const placeIn=force=>{rq();const sp=spill(t,sh.ci,sh.gi,sh.toro,sh.serie,sh.q),ds=sp.pl.map(([c2,g2,x])=>`${x} en G${g2+1}`).join(' y ');let R_;
+  const ok=mut(()=>{R_=putSpill(t,sh.ci,sh.gi,sh.toro,sh.serie,sh.q);return R_.e||null;},'Pusiste '+ds);if(!ok)return;
+  let [c2,g2]=R_.pos;const cc=t.cans[c2];if(force||sum(cc.gobs[g2])>=capOf(cc,g2)){const nx=nextSlot(t,c2,g2);if(nx){c2=nx[0];g2=nx[1];}}
+  sh.ci=c2;sh.gi=g2;sh.sel=0;sh.mode='in';sh.ek=null;drawSheet();};
+ if($('#gn'))$('#gn').onclick=()=>placeIn(true);
  const q=$('#q');if(q)q.onchange=()=>{rq();drawSheet();};
  if($('#go'))$('#go').onclick=()=>{rq();
   if(mv){if(sh.dg<0)return toast('Tocá el goblet destino.',1);const ok=mut(()=>moveItem(t,sh.ci,sh.gi,it.toro,it.serie,sh.q,dT,sh.dc,sh.dg),`Moviste ${sh.q} de ${it.toro}`);if(ok){sh.q=1;sh.mode='out';sh.sel=0;sh.dg=-1;}drawSheet();return;}
+  if(ed){const ok=mut(()=>editItem(t,sh.ci,sh.gi,sh.sel,sh.et,sh.es,sh.eqy,sh.ea),'Cambios guardados');if(ok){sh.ek=null;sh.sel=0;}drawSheet();return;}
   if(out){const ok=mut(()=>removeFrom(t,sh.ci,sh.gi,it.toro,it.serie,sh.q),`Sacaste ${sh.q} de ${it.toro}`);if(ok){sh.q=1;sh.sel=0;drawSheet();}}
-  else{const ok=mut(()=>addTo(t,sh.ci,sh.gi,sh.toro,sh.serie,sh.q),`Pusiste ${sh.q} pajuelas`);if(ok){sh.q=1;sh.toro=sh.serie='';drawSheet();}}};}
+  else placeIn(false);};}
 
 /* ---------- buscar ---------- */
 let sQ='';
@@ -257,6 +266,21 @@ function vBuscar(){
 
 /* ---------- poner ---------- */
 let pv={toro:'',serie:'',q:10,t:'',c:0,g:-1,mode:'uno',sel:[],eq:false};
+function spill(t,ci,gi,toro,serie,cant){toro=normToro(toro);serie=normSerie(serie);const pl=[],n=t.cans.length;let r=Math.round(+cant)||0;
+ for(let k=0;k<n&&r>0;k++){const c2=(ci+k)%n,cc=t.cans[c2];for(let g=k?0:gi;g<cc.gobs.length&&r>0;g++){const G=cc.gobs[g],fr=capOf(cc,g)-sum(G),ok=!G.length||G.every(i=>i.toro===toro&&i.serie===serie);if(fr<=0||(!(k===0&&g===gi)&&!ok))continue;const x=Math.min(fr,r);pl.push([c2,g,x]);r-=x;}}
+ return {pl,left:r};}
+function putSpill(t,ci,gi,toro,serie,q){if(!normToro(toro)||!normSerie(serie))return {e:'Completá toro y serie.'};const sp=spill(t,ci,gi,toro,serie,q);
+ if(sp.left>0)return {e:`No hay lugar: sobran ${sp.left}. (Los goblets con otros toros no se usan.)`};
+ for(const [c2,g,x] of sp.pl){const e=addTo(t,c2,g,toro,serie,x);if(e)return {e};}
+ return {pos:sp.pl[sp.pl.length-1]};}
+function stepGob(t,ci,gi,d){let g=gi+d,c2=ci;if(g<0){c2=(ci-1+t.cans.length)%t.cans.length;g=t.cans[c2].gobs.length-1;}else if(g>=t.cans[ci].gobs.length){c2=(ci+1)%t.cans.length;g=0;}return [c2,g];}
+function editItem(t,ci,gi,k,toro,serie,cant,all){toro=normToro(toro);serie=normSerie(serie);cant=Math.round(+cant);
+ const g=t.cans[ci].gobs[gi],it=g[k];if(!it)return 'No se encontró el item.';if(!toro||!serie||!(cant>0))return 'Completá toro, serie y una cantidad mayor a 0.';
+ const cap=capOf(t.cans[ci],gi);if(sum(g)-it.cant+cant>cap)return `No entra: la capacidad del goblet es ${cap}.`;
+ const ot=it.toro,os=it.serie,oc=it.cant,mg=G=>{const m=[];G.forEach(i=>{const e=m.find(x=>x.toro===i.toro&&x.serie===i.serie);e?e.cant+=i.cant:m.push(i);});G.length=0;m.forEach(x=>G.push(x));};
+ it.cant=cant;it.toro=toro;it.serie=serie;mg(g);
+ if(all)S.termos.forEach(T=>T.cans.forEach(C=>C.gobs.forEach(G=>{let ch=false;G.forEach(i=>{if(i.toro===ot&&i.serie===os){i.toro=toro;i.serie=serie;ch=true;}});if(ch)mg(G);})));
+ S.log.push({f:Date.now(),tipo:'ajuste',ubic:gid(t,ci,gi)+` (antes: ${ot} [${os}] ${oc})`+(all?' · en todos':''),toro,serie,cant});if(S.log.length>500)S.log.shift();return null;}
 function nextSlot(t,ci,gi){const n=t.cans.length;for(let k=0;k<n;k++){const c2=(ci+k)%n,cc=t.cans[c2];for(let g=k?0:gi+1;g<cc.gobs.length;g++)if(sum(cc.gobs[g])<capOf(cc,g))return [c2,g];}return null;}
 function plan(c,sel,q,eq){const a=sel.map(()=>0),fr=sel.map(k=>capOf(c,k)-sum(c.gobs[k]));let r=q;
  if(!eq){sel.forEach((k,i)=>{const x=Math.min(fr[i],r);a[i]=x;r-=x;});}
@@ -267,6 +291,7 @@ function vPoner(){
  if(!findT(pv.t))pv.t=S.termos[0].id;const t=findT(pv.t);pv.c=Math.min(pv.c,t.cans.length-1);const c=t.cans[pv.c];
  if(pv.g>=c.gobs.length)pv.g=-1;pv.sel=pv.sel.filter(k=>k<c.gobs.length);
  const multi=pv.mode==='varios',sel=[...pv.sel].sort((a,b)=>a-b),pl=multi?plan(c,sel,pv.q,pv.eq):null;
+ const sp1=!multi&&pv.g>=0&&pv.toro&&pv.serie?spill(t,pv.c,pv.g,pv.toro,pv.serie,pv.q):null,sp1h=sp1?`<div class="nota" style="background:#eef7ee;border-color:#9cc7a3">${sp1.pl.map(([c2,g2,x])=>`G${g2+1}${c2!==pv.c?' (C'+(c2+1)+')':''}: <b>+${x}</b>`).join(' · ')||'—'}${sp1.left>0?`<br><b>Sobran ${sp1.left}</b>: no hay más lugar para este toro.`:''}</div>`:'';
  $('#main').innerHTML=`<div class="card"><h2>1 · ¿Qué ponés?</h2><div class="chips">${topToros().slice(0,6).map(x=>`<button class="chip ${normToro(pv.toro)===x?'on':''}" data-rt="${esc(x)}">${esc(x)}</button>`).join('')}</div>
  <input id="pt" list="dl" placeholder="Toro" autocomplete="off" value="${esc(pv.toro)}" style="margin-top:0"><input id="ps" placeholder="Serie" value="${esc(pv.serie)}">
  <div class="mut" style="margin-top:10px">${multi?'Cantidad total a repartir':'Cantidad'}</div>${stepper(pv.q)}</div>
@@ -276,7 +301,7 @@ function vPoner(){
  ${multi?`<div class="chips"><button class="chip" id="sv">Todos los vacíos</button><button class="chip" id="sl">Limpiar</button><button class="chip ${pv.eq?'':'on'}" data-eq="0">Llenar en orden</button><button class="chip ${pv.eq?'on':''}" data-eq="1">Partes iguales</button></div>`:''}
  ${grid(t,pv.c,{free:1,sel:multi?sel:pv.g})}
  ${multi?(sel.length?`<div class="nota" style="background:#eef7ee;border-color:#9cc7a3">${sel.map((k,i)=>`G${k+1}: <b>+${pl.a[i]}</b>`).join(' · ')}${pl.left>0?`<br><b>Sobran ${pl.left}</b>: elegí más goblets.`:''}</div>`:'')+`<button class="btn" id="ap">${!sel.length?'Elegí los goblets':pl.left>0?'No alcanza el lugar':`Repartir ${pv.q} en ${sel.length} goblets`}</button>`
- :`<button class="btn" id="ap">${pv.g<0?'Elegí un goblet':`Poner ${pv.q} en ${gid(t,pv.c,pv.g)}`}</button>`}</div>`;
+ :`${sp1h}<div class="r" style="margin:6px 0"><button class="btn s sm" id="gp">‹ Anterior</button><button class="btn s sm" id="gnx">Siguiente ›</button></div><button class="btn" id="ap">${pv.g<0?'Elegí un goblet':`Poner ${pv.q} en ${gid(t,pv.c,pv.g)}`}</button>`}</div>`;
  const rd=()=>{pv.toro=$('#pt').value;pv.serie=$('#ps').value;pv.q=Math.max(1,Math.round(+$('#q').value)||1);},M=q=>document.querySelectorAll('#main '+q);
  M('[data-rt]').forEach(b=>b.onclick=()=>{rd();pv.toro=b.dataset.rt;render();});
  M('[data-d]').forEach(b=>b.onclick=()=>{rd();pv.q=Math.max(1,pv.q+ +b.dataset.d);render();});
@@ -285,6 +310,7 @@ function vPoner(){
  M('[data-c]').forEach(b=>b.onclick=()=>{rd();pv.c=+b.dataset.c;pv.g=-1;pv.sel=[];render();});
  M('[data-md]').forEach(b=>b.onclick=()=>{rd();pv.mode=b.dataset.md;render();});
  M('[data-eq]').forEach(b=>b.onclick=()=>{rd();pv.eq=b.dataset.eq==='1';render();});
+ if(!multi){const stepP=d=>{rd();const [c2,g2]=pv.g<0?[pv.c,d>0?0:c.gobs.length-1]:stepGob(t,pv.c,pv.g,d);pv.c=c2;pv.g=g2;render();};$('#gp').onclick=()=>stepP(-1);$('#gnx').onclick=()=>stepP(1);}
  if(multi){$('#sv').onclick=()=>{rd();pv.sel=c.gobs.map((g,k)=>g.length?-1:k).filter(k=>k>=0);render();};$('#sl').onclick=()=>{rd();pv.sel=[];render();};}
  M('.g').forEach(b=>b.onclick=()=>{rd();const k=+b.dataset.g;if(multi)pv.sel=pv.sel.includes(k)?pv.sel.filter(x=>x!==k):[...pv.sel,k];else pv.g=k;render();});
  $('#q').onchange=()=>{rd();render();};
@@ -292,8 +318,8 @@ function vPoner(){
   if(multi){if(!sel.length)return toast('Tocá los goblets donde repartir.',1);const p2=plan(c,sel,pv.q,pv.eq);if(p2.left>0)return toast('No alcanza el lugar: sobran '+p2.left+'.',1);
    mut(()=>{for(let i=0;i<sel.length;i++){if(!p2.a[i])continue;const e=addTo(t,pv.c,sel[i],pv.toro,pv.serie,p2.a[i]);if(e)return e;}pv.sel=[];},`Repartiste ${pv.q} en ${sel.length} goblets`);return;}
   if(pv.g<0)return toast('Tocá el goblet donde lo querés poner.',1);
-  const cur=pv.g,nx=nextSlot(t,pv.c,cur);
-  mut(()=>{const e=addTo(t,pv.c,cur,pv.toro,pv.serie,pv.q);if(!e){if(nx){pv.c=nx[0];pv.g=nx[1];}else pv.g=-1;}return e;},`Pusiste ${pv.q} en G${cur+1}`+(nx?` · sigue G${nx[1]+1}`:' · no quedan goblets con lugar'));};}
+  const sp=spill(t,pv.c,pv.g,pv.toro,pv.serie,pv.q),ds=sp.pl.map(([c2,g2,x])=>`${x} en G${g2+1}`).join(' y ');let R_;
+  mut(()=>{R_=putSpill(t,pv.c,pv.g,pv.toro,pv.serie,pv.q);if(R_.e)return R_.e;let [c2,g2]=R_.pos;const cc=t.cans[c2];if(sum(cc.gobs[g2])>=capOf(cc,g2)){const nx=nextSlot(t,c2,g2);if(nx){c2=nx[0];g2=nx[1];}}pv.c=c2;pv.g=g2;return null;},'Pusiste '+ds);};}
 
 /* ---------- stock ---------- */
 let fT=null,fQ='',fOpen=new Set();
